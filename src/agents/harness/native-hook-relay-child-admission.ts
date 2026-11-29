@@ -12,9 +12,10 @@ import { DEFAULT_RELAY_TIMEOUT_MS } from "./native-hook-relay-constants.js";
 import { normalizePositiveInteger } from "./native-hook-relay-utils.js";
 
 /**
- * Fraction of the relay's own command budget allowed for child admission. The
- * child abandons the request at its full budget, so the relay must fail first
- * for the failure to be attributable to admission rather than to transport.
+ * Fraction of the configured command budget allowed for server-side admission.
+ * The CLI starts its own deadline at process startup, so slow startup can leave
+ * less time than this bound. The request abort signal wins in that case; this
+ * bound does not extend the client deadline or guarantee an earlier response.
  */
 const CHILD_ADMISSION_TIMEOUT_RATIO = 0.6;
 
