@@ -131,6 +131,11 @@ export const TSGO_CORE_TEST_SHARDS = [
     group: "ui",
     config: "test/tsconfig/tsconfig.core.test.ui-e2e-chat.json",
   },
+  {
+    name: "agents-embedded-root",
+    group: "src",
+    config: "test/tsconfig/tsconfig.core.test.agents-embedded-root.json",
+  },
 ] as const;
 
 // Full checks retain the aggregate alias; scoped inventories use the same partitions as execution.
