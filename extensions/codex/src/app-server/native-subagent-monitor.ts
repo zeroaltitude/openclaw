@@ -70,6 +70,7 @@ import type {
   KnownChild,
   MonitorOptions,
   NativeDescendantCancellation,
+  NativeDescendantCancellationReservation,
   NativeDescendantCancellationResult,
   NativeSubagentsReadRequest,
   NativeModelToolInputRequest,
@@ -132,11 +133,7 @@ class Monitor {
   private readonly interruptChildAndWait?: MonitorOptions["interruptChildAndWait"];
   private readonly cancellationReservations = new Map<
     ParentState,
-    {
-      params: NativeDescendantCancellation;
-      accepted: boolean;
-      lateAdmission: boolean;
-    }
+    NativeDescendantCancellationReservation
   >();
   private readonly cancellationTurnWaiters = new Map<ChildState, () => void>();
   private readonly removeNotificationHandler: () => void;

@@ -53,7 +53,6 @@ async function createRelayFixture(label: string, ttlMs?: number) {
     attemptTimeoutMs: 60_000,
     startupTimeoutMs: 10_000,
     turnStartTimeoutMs: 10_000,
-    loopDetectionPreToolUseRelay: false,
     signal: controller.signal,
     hostCapabilities: fixture.hostCapabilities,
     onPreToolUseFailure: () => {},

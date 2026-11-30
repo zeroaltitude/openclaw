@@ -10,10 +10,7 @@ import { toErrorObject } from "openclaw/plugin-sdk/error-runtime";
 import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
 import { registerNativeHookRelayForBundledRuntime } from "openclaw/plugin-sdk/native-hook-relay-runtime";
 import type { NativeHookRelayCommandPlan } from "openclaw/plugin-sdk/native-hook-relay-runtime";
-import {
-  addTimerTimeoutGraceMs,
-  finiteSecondsToTimerSafeMilliseconds,
-} from "openclaw/plugin-sdk/number-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "openclaw/plugin-sdk/number-runtime";
 import { escapeRegExp } from "openclaw/plugin-sdk/text-utility-runtime";
 import { racePromiseWithAbortSignal } from "openclaw/plugin-sdk/time-runtime";
 import type { PluginHookToolContext } from "openclaw/plugin-sdk/types";
@@ -22,7 +19,10 @@ import { fingerprintCodexPolicy } from "./config-policy-json.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";
 import type { CodexInferenceThreadQualification } from "./inference-qualification.js";
 import { createCodexNativeHookRemoteCredential } from "./native-hook-relay-remote.js";
-import { nativeHookRelayUnregisterQueue } from "./native-hook-relay-state.js";
+import {
+  nativeHookRelayUnregisterQueue,
+  normalizeHookTimeoutSec,
+} from "./native-hook-relay-state.js";
 import type { CodexNativeModelInputTools } from "./native-model-input-tools.js";
 import type { CodexNativeProcessAuthority } from "./native-process-authority.js";
 import { NativeModelInputReceiverLineageError } from "./native-subagent-model-input.js";
@@ -49,9 +49,6 @@ const CODEX_NATIVE_HOOK_RELAY_MIN_TTL_MS = 30 * 60_000;
 export const CODEX_NATIVE_HOOK_RELAY_TTL_GRACE_MS = 5 * 60_000;
 const CODEX_NATIVE_HOOK_RELAY_COMMAND_MIN_PARENT_MARGIN_MS = 250;
 const CODEX_NATIVE_HOOK_RELAY_COMMAND_MAX_PARENT_MARGIN_MS = 1_000;
-const CODEX_NATIVE_HOOK_RELAY_DEFAULT_TIMEOUT_SEC = 10;
-const CODEX_NATIVE_HOOK_RELAY_UNREGISTER_GRACE_MS = 10_000;
-const CODEX_NATIVE_HOOK_RELAY_UNREGISTER_EXTRA_GRACE_MS = 5_000;
 const MAX_PENDING_DIRECT_CHILD_ADMISSIONS = 32;
 const MAX_RETAINED_DIRECT_CHILD_ADMISSION_REQUESTS = 32;
 const CODEX_NATIVE_SPAWN_HOOK_NAMES: readonly string[] = ["spawn_agent", "Agent"];
@@ -122,22 +119,6 @@ export async function assertCodexNativeHookRelayAllowed(
   if (managedOnly === true) {
     throw new CodexManagedHooksOnlyError();
   }
-}
-
-/** Defers relay unregister so late native hook subprocesses can still resolve. */
-export function scheduleCodexNativeHookRelayUnregister(params: {
-  relay: ReturnType<typeof registerNativeHookRelayForBundledRuntime>;
-  hookTimeoutSec?: number;
-}): void {
-  const hookTimeoutMs =
-    finiteSecondsToTimerSafeMilliseconds(normalizeHookTimeoutSec(params.hookTimeoutSec)) ?? 0;
-  nativeHookRelayUnregisterQueue.schedule(
-    params.relay,
-    Math.max(
-      CODEX_NATIVE_HOOK_RELAY_UNREGISTER_GRACE_MS,
-      addTimerTimeoutGraceMs(hookTimeoutMs, CODEX_NATIVE_HOOK_RELAY_UNREGISTER_EXTRA_GRACE_MS) ?? 0,
-    ),
-  );
 }
 
 /** Records a native pre-tool failure that Codex does not project as a tool item. */
@@ -722,12 +703,6 @@ export function buildCodexNativeHookRelayDisabledConfig(): JsonObject {
     "hooks.PermissionRequest": [],
     "hooks.Stop": [],
   };
-}
-
-function normalizeHookTimeoutSec(value: number | undefined): number {
-  return value !== undefined && Number.isFinite(value) && value > 0
-    ? Math.ceil(value)
-    : CODEX_NATIVE_HOOK_RELAY_DEFAULT_TIMEOUT_SEC;
 }
 
 function resolveCodexNativeHookRelayCommandTimeoutMs(hookTimeoutSec: number | undefined): number {

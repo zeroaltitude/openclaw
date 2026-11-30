@@ -299,6 +299,12 @@ export type NativeDescendantCancellation = Parameters<DescendantCancellation>[0]
   assertBindingCurrent?: () => void;
 };
 
+export type NativeDescendantCancellationReservation = {
+  params: NativeDescendantCancellation;
+  accepted: boolean;
+  lateAdmission: boolean;
+};
+
 export type MonitorOptions = {
   interruptChildAndWait?: (
     threadId: string,

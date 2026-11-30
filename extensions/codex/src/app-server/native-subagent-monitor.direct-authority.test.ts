@@ -278,7 +278,7 @@ describe("CodexNativeSubagentMonitor", () => {
 
       expect(claimDirectChild).toHaveBeenCalledWith("child-thread");
       await owner.unregister();
-      monitor.dispose();
+      await monitor.dispose();
     },
   );
 
@@ -356,7 +356,7 @@ describe("CodexNativeSubagentMonitor", () => {
     expect(secondClaim).not.toHaveBeenCalled();
     await first.unregister();
     await second.unregister();
-    monitor.dispose();
+    await monitor.dispose();
   });
 
   // Skipped pending openclaw-7vub: main reworked native admission custody (#156247), so
@@ -394,7 +394,7 @@ describe("CodexNativeSubagentMonitor", () => {
     // the one most likely to be gone.
     expect(claimDirectChild).toHaveBeenCalledWith("child-last");
     expect(claimDirectChild).not.toHaveBeenCalledWith("child-0");
-    monitor.dispose();
+    await monitor.dispose();
   });
 
   it("does not consume pre-bind direct spawn evidence for another turn", async () => {

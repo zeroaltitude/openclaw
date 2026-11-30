@@ -1,3 +1,13 @@
+import type { registerNativeHookRelayForBundledRuntime } from "openclaw/plugin-sdk/native-hook-relay-runtime";
+import {
+  addTimerTimeoutGraceMs,
+  finiteSecondsToTimerSafeMilliseconds,
+} from "openclaw/plugin-sdk/number-runtime";
+
+const CODEX_NATIVE_HOOK_RELAY_DEFAULT_TIMEOUT_SEC = 10;
+const CODEX_NATIVE_HOOK_RELAY_UNREGISTER_GRACE_MS = 10_000;
+const CODEX_NATIVE_HOOK_RELAY_UNREGISTER_EXTRA_GRACE_MS = 5_000;
+
 type PendingUnregister = {
   timeout: ReturnType<typeof setTimeout>;
   unregister: () => void;
@@ -44,3 +54,25 @@ export const nativeHookRelayUnregisterQueue = {
     }
   },
 };
+
+/** Defers relay unregister so late native hook subprocesses can still resolve. */
+export function scheduleCodexNativeHookRelayUnregister(params: {
+  relay: ReturnType<typeof registerNativeHookRelayForBundledRuntime>;
+  hookTimeoutSec?: number;
+}): void {
+  const hookTimeoutMs =
+    finiteSecondsToTimerSafeMilliseconds(normalizeHookTimeoutSec(params.hookTimeoutSec)) ?? 0;
+  nativeHookRelayUnregisterQueue.schedule(
+    params.relay,
+    Math.max(
+      CODEX_NATIVE_HOOK_RELAY_UNREGISTER_GRACE_MS,
+      addTimerTimeoutGraceMs(hookTimeoutMs, CODEX_NATIVE_HOOK_RELAY_UNREGISTER_EXTRA_GRACE_MS) ?? 0,
+    ),
+  );
+}
+
+export function normalizeHookTimeoutSec(value: number | undefined): number {
+  return value !== undefined && Number.isFinite(value) && value > 0
+    ? Math.ceil(value)
+    : CODEX_NATIVE_HOOK_RELAY_DEFAULT_TIMEOUT_SEC;
+}
