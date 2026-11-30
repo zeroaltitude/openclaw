@@ -16,8 +16,8 @@ import { nativeHookRelayState } from "./native-hook-relay-state.js";
 import type { NativeHookRelayEvent } from "./native-hook-relay-types.js";
 import { isJsonObject } from "./native-hook-relay-utils.js";
 
-const { relays } = nativeHookRelayState;
 const log = createSubsystemLogger("agents/harness/native-hook-relay");
+const { relays } = nativeHookRelayState;
 
 /** Capture synchronous inputs before the relay owner admits its deferred policy read. */
 export function prepareNativeHookRelayMcpPolicy(
@@ -171,6 +171,12 @@ export async function resolveNativeHookRelayInvocationBinding(
         });
         throw error;
       }
+      log.debug("native hook relay child admission settled", {
+        relayId: registration.relayId,
+        childThreadId: claim,
+        admissionWaitMs: Date.now() - admissionStartedAtMs,
+        outcome: assertAdmission ? "admitted" : "not-admitted",
+      });
       if (!assertAdmission) {
         throw new Error("native hook relay retained invocation not allowed");
       }
