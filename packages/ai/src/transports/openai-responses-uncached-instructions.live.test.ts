@@ -28,7 +28,7 @@ const replyText = (message: AssistantMessage) =>
 describeLive("uncached instructions on the real native OpenAI Responses API", () => {
   afterEach(() => cleanupSessionResources());
 
-  it.each(["gpt-6.2-astra", "gpt-6.2-sol"])(
+  it.each(["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"])(
     "%s reuses cached instructions and replays when the system prompt changes",
     async (modelId) => {
       const model: Model<"openai-responses"> = makeProviderModel(

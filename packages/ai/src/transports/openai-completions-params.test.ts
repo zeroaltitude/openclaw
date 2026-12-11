@@ -627,7 +627,7 @@ const schema = objectSchema(
 );
 
 describe("OpenAI completions sampling and response format", () => {
-  it.each(["gpt-6.2-astra", "gpt-6.2-sol", "openai/gpt-6.2-sol"])(
+  it.each(["gpt-6.2-astra", "gpt-6.2-sol", "openai/gpt-6.2-sol", "gpt-6.3-astra"])(
     "omits rejected sampling controls for %s at the provider-options boundary",
     (id) => {
       const model = makeCompletionsModel({ id });

@@ -9,6 +9,33 @@ title: "OpenAI models"
 sidebarTitle: "Models"
 ---
 
+## GPT-6.3 Astra
+
+Select `openai/gpt-6.3-astra` explicitly. OpenClaw offers it on the same API-key
+and ChatGPT/Codex subscription routes as GPT-6.2 Astra; the selected account
+catalog decides availability. Adding support does not change an existing model,
+auth order, or default, and GPT-6.2 Astra remains available.
+
+OpenClaw sends it text and images. It has a 1,050,000-token physical context
+window, 922,000 maximum input tokens, 128,000 maximum output tokens, and a
+May 18, 2026 knowledge cutoff. OpenClaw keeps the conservative 272,000-token
+default budget; opt into longer context as described in
+[setup](/providers/openai/setup#context-window-defaults-and-long-context-opt-in).
+
+Reasoning works as it does on GPT-6.2 Astra: it cannot be disabled, the levels
+are `low`, `medium` (the starting default), `high`, `xhigh`, and `max`, and
+`minimal` maps to `low`. Tool-bearing turns use the Responses API. Do not send
+temperature, top-p, or log-probability controls. Standard and Fast use the
+existing speed controls; OpenAI does not offer Ultrafast for this model.
+
+Standard API pricing matches GPT-6.2 Astra: per million tokens, $8 input /
+$0.40 cached input / $40 output, with $10 thirty-minute and $20 12-hour cache
+writes. Above 272,000 input tokens the full request costs $16 input / $0.80
+cached input / $60 output, with $20 and $40 cache writes. Fast costs 2×
+Standard.
+
+See the official [GPT-6.3 Astra reference](https://developers.openai.com/api/docs/models/gpt-6.3-astra).
+
 ## GPT-6.2 Astra and Sol
 
 Select `openai/gpt-6.2-astra` or `openai/gpt-6.2-sol` explicitly. Both support
@@ -48,6 +75,7 @@ See the official [Astra reference](https://developers.openai.com/api/docs/models
 | ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | ChatGPT/Codex subscription, native Codex runtime  | `openai/gpt-6-astra`                                               | Fresh subscription setup; sign in with Codex auth.                  |
 | Direct API-key billing for agent turns            | `openai/gpt-6-astra` plus an ordered API-key auth profile          | Fresh API-key setup uses Astra.                                     |
+| GPT-6.3 Astra                                     | `openai/gpt-6.3-astra`                                             | Select explicitly; Standard and Fast only, no Ultrafast.            |
 | GPT-6.2 Astra or Sol                              | `openai/gpt-6.2-astra` or `openai/gpt-6.2-sol`                     | Select explicitly with API-key or eligible subscription auth.       |
 | GPT-6.1 Sol                                       | `openai/gpt-6.1-sol`                                               | Select explicitly; reasoning cannot be disabled.                    |
 | GPT-6 Sol                                         | `openai/gpt-6-sol`                                                 | Select explicitly; account access can differ between auth routes.   |

@@ -26,6 +26,9 @@ describe("applyResponsesServiceTierPricing", () => {
     ["priority is 2.5x for gpt-5.5", "priority", "gpt-5.5", 9.375],
     ["GPT-6.2 Astra Fast doubles cost", "priority", "gpt-6.2-astra", 7.5],
     ["GPT-6.2 Sol Fast doubles cost", "priority", "gpt-6.2-sol", 7.5],
+    ["GPT-6.3 Astra Fast doubles cost", "priority", "gpt-6.3-astra", 7.5],
+    // GPT-6.3 Astra does not offer Ultrafast, so it has no Ultrafast rate to apply.
+    ["GPT-6.3 Astra has no Ultrafast rate", "ultrafast", "gpt-6.3-astra", 3.75],
     ["served Fast doubles cost", "fast", "gpt-6.2-sol", 7.5],
     ["served Fast keeps the GPT-5.5 rate", "fast", "gpt-5.5", 9.375],
   ] as const)("%s", (_name, tier, modelId, expectedTotal) => {

@@ -30,6 +30,10 @@ const EXPECTED: Record<string, { levels: string[]; defaultLevel: string }> = {
     levels: ["minimal", "low", "medium", "high", "xhigh", "max"],
     defaultLevel: "medium",
   },
+  "openai/gpt-6.3-astra": {
+    levels: ["minimal", "low", "medium", "high", "xhigh", "max"],
+    defaultLevel: "medium",
+  },
   "openai/gpt-6.1-terra": {
     levels: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
     defaultLevel: "medium",
