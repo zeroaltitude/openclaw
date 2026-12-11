@@ -11,7 +11,7 @@ import {
 beforeEach(clearLiveCatalogCacheForTests);
 afterEach(() => vi.restoreAllMocks());
 
-it.each(["gpt-6.2-astra", "gpt-6.2-sol"])(
+it.each(["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"])(
   "keeps %s's native request contract on its admitted router route",
   async (upstream) => {
     // Fixed external I/O: no provider auth store or real router connection is involved.
