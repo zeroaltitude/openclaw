@@ -147,6 +147,7 @@ import { prepareClaudeCliSkillsPlugin } from "./claude-skills-plugin.js";
 import { finalizeCliContextEngineTurn } from "./cli-run-transcript.js";
 import { executePluginOwnedProcess } from "./execute-plugin.js";
 import { admitCliHistoryAccount } from "./history-boundary.js";
+import { registerCliAuthPreparationTests } from "./prepare-auth.test-support.js";
 import {
   createCliMcpTool,
   createJsonlStdinBackendConfig,
@@ -845,6 +846,8 @@ describe("prepareCliRunContext", () => {
     expect(context.authBindingFingerprint).toMatch(/^[a-f0-9]{64}$/);
     expect(context.authBindingSkipsLocalCredential).toBe(true);
   });
+
+  registerCliAuthPreparationTests(() => fixture);
 
   it("preserves a selected Gemini profile when backend auth preparation fails", async () => {
     const authProfileId = "google-gemini-cli:legacy";
