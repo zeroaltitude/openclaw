@@ -598,7 +598,10 @@ export function prepareProjectedSessionPresentation(
       options.excludedChildKeys ? {} : visibility?.revision,
     );
     let temporal = runState(record.key, record.materialized.source);
-    if (!temporal.directActive && !childActivity.hasDirectlyWorkingChild) {
+    if (
+      (!temporal.directActive || (entryFilter && temporal.fields.hasActiveSubagentDescendantRun)) &&
+      !childActivity.hasDirectlyWorkingChild
+    ) {
       const aggregate = temporal.fields.hasActiveSubagentRun || childActivity.hasActiveSubagentRun;
       const links = record.materialized.source.childLinks;
       const physical = !aggregate && Boolean(links?.length) && mayHaveChildExecution(record);
@@ -665,7 +668,8 @@ export function prepareProjectedSessionPresentation(
       facts[24] = yieldWait.background.waiting;
       facts[25] = yieldWait.subagent;
       facts[26] = yieldWait.goalRunState;
-      facts.length = 27;
+      facts[27] = temporal.fields.hasActiveSubagentDescendantRun;
+      facts.length = 28;
       if (run?.runIds) {
         for (const id of run.runIds) {
           facts.push(id);
@@ -874,6 +878,7 @@ export function prepareProjectedSessionPresentation(
     if (options.omitSentinelChildren) {
       row.childSessions = undefined;
       row.hasActiveSubagentRun = undefined;
+      row.hasActiveSubagentDescendantRun = undefined;
     }
     if (
       row.childSessions?.length &&

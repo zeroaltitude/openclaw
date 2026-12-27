@@ -26,7 +26,11 @@ it.each([false, true])(
     const sessionRow = Object.freeze({ ...row, model: "synthetic", hasActiveSubagentRun: false });
     const result = buildGatewaySessionSnapshot({ sessionRow, lifecycle });
     expect(Object.keys(result)[0]).toBe("session");
-    expect(Object.keys(result).slice(-2)).toEqual(["subagentRunState", "hasActiveSubagentRun"]);
+    expect(Object.keys(result).slice(-3)).toEqual([
+      "subagentRunState",
+      "hasActiveSubagentRun",
+      "hasActiveSubagentDescendantRun",
+    ]);
     expect(result.session).not.toBe(sessionRow);
     expect(result.session).not.toHaveProperty("session");
     expect(wire(result)).toMatchObject({
@@ -111,6 +115,14 @@ it("scopes the global goal to its resolved agent", () => {
     goal: sessionRow.goal,
   });
 });
+
+it.each([false, true])(
+  "carries descendant-only liveness (%s) independently of direct work",
+  (active) => {
+    const fields = { hasActiveSubagentRun: true, hasActiveSubagentDescendantRun: active };
+    expectBoth(wire(snapshot(fields, { lifecycle: true })), fields);
+  },
+);
 
 it("publishes and explicitly clears the background-process wait independently of run liveness", () => {
   expectBoth(wire(snapshot({ waitingForBackgroundProcess: true })), {

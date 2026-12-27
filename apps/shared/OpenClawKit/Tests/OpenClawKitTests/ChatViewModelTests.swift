@@ -3589,6 +3589,41 @@ struct ChatViewModelTests {
         #expect(viewModel.canSend)
     }
 
+    @Test @MainActor func `lifecycle snapshots merge descendant activity with presence semantics`() {
+        let viewModel = OpenClawChatViewModel(
+            sessionKey: "main",
+            transport: TestChatTransport(historyResponses: []))
+        var existing = sessionEntry(key: "main", updatedAt: 1)
+        existing.hasActiveSubagentDescendantRun = true
+        viewModel.sessions = [existing]
+
+        viewModel.handleTransportEvent(.sessionsChanged(.init(
+            sessionKey: "main",
+            phase: "end",
+            session: OpenClawChatSessionEntry(
+                key: "main",
+                updatedAt: 2,
+                status: "done",
+                hasActiveRun: false,
+                activeRunIds: [],
+                hasActiveSubagentDescendantRun: false))))
+
+        #expect(viewModel.currentSessionEntry()?.hasActiveSubagentDescendantRun == false)
+
+        viewModel.handleTransportEvent(.sessionsChanged(.init(
+            sessionKey: "main",
+            phase: "start",
+            session: OpenClawChatSessionEntry(
+                key: "main",
+                updatedAt: 3,
+                status: "running",
+                hasActiveRun: true,
+                activeRunIds: ["run-next"],
+                hasActiveSubagentDescendantRun: true))))
+
+        #expect(viewModel.currentSessionEntry()?.hasActiveSubagentDescendantRun == true)
+    }
+
     @Test @MainActor func `terminal lifecycle retires matching pending run despite stale snapshot`() {
         let viewModel = OpenClawChatViewModel(
             sessionKey: "main",
