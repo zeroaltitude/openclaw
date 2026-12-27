@@ -598,7 +598,10 @@ export function prepareProjectedSessionPresentation(
       options.excludedChildKeys ? {} : visibility?.revision,
     );
     let temporal = runState(record.key, record.materialized.source);
-    if ((!temporal.directActive || (entryFilter && temporal.fields.hasActiveSubagentDescendantRun)) && !childActivity.hasDirectlyWorkingChild) {
+    if (
+      (!temporal.directActive || (entryFilter && temporal.fields.hasActiveSubagentDescendantRun)) &&
+      !childActivity.hasDirectlyWorkingChild
+    ) {
       const aggregate = temporal.fields.hasActiveSubagentRun || childActivity.hasActiveSubagentRun;
       const links = record.materialized.source.childLinks;
       const physical = !aggregate && Boolean(links?.length) && mayHaveChildExecution(record);

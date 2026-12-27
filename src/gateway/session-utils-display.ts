@@ -166,8 +166,7 @@ export function projectGatewaySessionRunState(params: {
   const hasActiveSubagentRun =
     directActive ||
     (params.visibleDescendantActivity ??
-      (hasActiveSubagentDescendantRun ||
-        rowContext?.projectedSubagentActivity?.has(key) === true));
+      (hasActiveSubagentDescendantRun || rowContext?.projectedSubagentActivity?.has(key) === true));
   const previous = params.cache?.current;
   if (
     previous &&

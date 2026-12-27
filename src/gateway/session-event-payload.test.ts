@@ -116,10 +116,13 @@ it("scopes the global goal to its resolved agent", () => {
   });
 });
 
-it.each([false, true])("carries descendant-only liveness (%s) independently of direct work", (active) => {
-  const fields = { hasActiveSubagentRun: true, hasActiveSubagentDescendantRun: active };
-  expectBoth(wire(snapshot(fields, { lifecycle: true })), fields);
-});
+it.each([false, true])(
+  "carries descendant-only liveness (%s) independently of direct work",
+  (active) => {
+    const fields = { hasActiveSubagentRun: true, hasActiveSubagentDescendantRun: active };
+    expectBoth(wire(snapshot(fields, { lifecycle: true })), fields);
+  },
+);
 
 it("publishes and explicitly clears the background-process wait independently of run liveness", () => {
   expectBoth(wire(snapshot({ waitingForBackgroundProcess: true })), {
