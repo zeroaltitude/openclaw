@@ -56,7 +56,10 @@ import {
   type PreparedSpawnThreadBinding,
 } from "../../spawn-plan.js";
 import type { SpawnRequesterConversationSource } from "../../spawn-requester-origin.js";
-import { resolveSpawnedWorkspaceInheritance } from "../../spawned-context.js";
+import {
+  resolveExplicitSpawnedCwd,
+  resolveSpawnedWorkspaceInheritance,
+} from "../../spawned-context.js";
 import type { PreparedSessionPermissionPolicy } from "../../tool-fs-policy.types.js";
 import { prepareSubagentSessionListReadCache } from "../registry/subagent-registry-state.js";
 import { countUntrackedActiveAcpRunsForOwner } from "./acp-spawn-admission.js";
@@ -363,6 +366,10 @@ export async function spawnAcpDirect(
     requesterSessionKey: ctx.agentSessionKey,
     explicitWorkspaceDir: senderRestricted ? requesterRoot : params.cwd,
   });
+  // ACP children persist the explicit cwd through the same contract as native
+  // children. Readers that group live runs by working directory would
+  // otherwise see ACP rows as workspace-inheriting and miss real collisions.
+  const spawnedCwd = resolveExplicitSpawnedCwd(params.cwd);
   let runtimeCwd: string | undefined;
   try {
     runtimeCwd = await resolveRuntimeCwdForAcpSpawn({
@@ -511,6 +518,7 @@ export async function spawnAcpDirect(
             spawnedBy: requesterInternalKey,
             completionOwnerSessionKey: ownership.completionRequesterSessionKey,
             parentSessionKey: requesterInternalKey,
+            ...(spawnedCwd ? { spawnedCwd } : {}),
             ...childSessionPatch,
             inheritedToolPolicyVersion: 1,
             ...(ctx.inheritedToolPolicySource

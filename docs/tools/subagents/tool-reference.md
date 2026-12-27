@@ -325,7 +325,8 @@ status, debugging, and cancellation. It has no wait action. To wait in this turn
 
 List entries include `runId`, child `sessionKey`, status, outcome, and delivery status.
 A yielded child stays `waiting` until its continuation. A child waiting on an external
-message also reports `pausedForMs`.
+message also reports `pausedForMs`. See the
+<a id="shared-working-directory-advisory" />[shared working directory advisory](/tools/subagents#shared-working-directory-advisory).
 
 `action: "cancel"` with a `runId` stops that run and its descendants. It requires
 permission to control the run, not just read access. `killed: true` with
